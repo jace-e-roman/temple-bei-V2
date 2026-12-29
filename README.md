@@ -19,7 +19,7 @@ A web app where Brain Exercise Initiative volunteers at Temple University log ho
 | Database | SQLite on Cloudflare D1, with Drizzle migrations ([`drizzle/`](drizzle)) |
 | Sign-in on Vercel | Supabase email and password ([`src/supabase.js`](src/supabase.js)) |
 
-**Which version is this?** `main` is the first version, built around the Worker API. The live site runs newer code. The move to a Supabase and PostgreSQL backend is in [pull request #1](https://github.com/z5rcnws7bz-eng/temple-bei-V2/pull/1).
+**Which version is this?** `main` is the first version, built around the Worker API. The live site runs newer code. The move to a Supabase and PostgreSQL backend is in [pull request #1](https://github.com/jace-e-roman/temple-bei-V2/pull/1).
 
 ## Run it locally
 Needs Node.js 22.12 or later.
