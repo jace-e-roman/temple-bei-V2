@@ -12,7 +12,7 @@ Training is visible to members. Leadership can publish HTTPS resources and instr
 
 New records and updates are captured by the existing immutable admin-only audit ledger, with actor ID/name and before/after data. Member filtering includes waitlist, notification and training progress owners. Background changes are identified as database/system operations. New tables have RLS and no direct client grants; guarded RPCs are the public interface.
 
-Jania King (registered account tut37872@temple.edu) now has the Newsletter Chair title. This title uses a blue badge on the profile, directory, member details and admin member list. Existing E-board access is unchanged.
+One member now has the Newsletter Chair title. This title uses a blue badge on the profile, directory, member details and admin member list. Existing E-board access is unchanged.
 
 ## Verification — October 21, 2026
 
@@ -22,7 +22,7 @@ Jania King (registered account tut37872@temple.edu) now has the Newsletter Chair
 - Production-build preview at 390×844 and 768×1024 used two disposable real Auth accounts with temporary officer access for one. Test users were confirmed for the fixture through the database; this was not an email-confirmation-flow test.
 - On phone: officer published a required training resource, member joined the full shift waitlist, saved completion, and was denied editing controls. After the officer dropped the shift, the database promoted the member.
 - On iPad: fresh page load showed the promoted assignment under the correct account, the saved training completion, account-owned assignment notice, and persisted read state. Officer cancelled the shift and the roster was removed. Database records and audit actor IDs matched the two test accounts. A real concurrent API race for the last slot produced exactly one successful booking. Anonymous invocation of the email worker returned 401.
-- Jania's directory card and profile showed Newsletter Chair with the expected blue badge. Measured page widths had no horizontal overflow at the tested phone and iPad sizes.
+- That member's directory card and profile showed Newsletter Chair with the expected blue badge. Measured page widths had no horizontal overflow at the tested phone and iPad sizes.
 - Physical device and load tests were not performed. The SMTP secret was subsequently configured and an actual delivery test passed: worker HTTP 200, sent=1, failed=0, first attempt, database delivery status sent. The test was addressed to the chapter Gmail inbox through its controlled coverage-member alias. Inbox receipt is not independently confirmed. The temporary account was archived/disabled again; test notice and audit history remain. Both background schedules are active.
 
 

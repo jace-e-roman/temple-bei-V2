@@ -30,10 +30,10 @@ Database state reload tests switch authenticated database identity; they do not 
 
 ## Approved hour credits and profile totals
 
-- Added an idempotent historical approved credit of 97.85 hours to Aganiele's confirmed account and 115.65 hours to Jace's account. Each credit generated one hours audit record.
-- Existing approved entries were retained: Aganiele had 1.00 hour, yielding 98.85 approved hours; Jace had 1.50 hours, yielding 117.15 approved hours at verification time.
+- Added an idempotent historical approved credit of hours to two confirmed officer accounts. Each credit generated one hours audit record.
+- Existing approved entries were retained.
 - Personal profile totals use the same ledger as Overview; directory/profile-detail totals sum nonremoved approved records in Supabase. The hours table now preserves two decimal places rather than rounding to one.
-- The production rollback-only fixture confirmed a new 1.25-hour officer submission adds to a 97.85-hour historical balance and that directory, profile, Overview state, and removed-entry totals agree.
+- The production rollback-only fixture confirmed a new 1.25-hour officer submission adds to a historical balance and that directory, profile, Overview state, and removed-entry totals agree.
 
 ## Gmail SMTP verification — October 21, 2026
 
@@ -79,11 +79,11 @@ Database state reload tests switch authenticated database identity; they do not 
 - Production rollback-only tests passed admin reads; anonymous, member, E-board, and disabled-admin denial; unified hour entries; actor/affected-member filtering; action filters; Eastern daylight-saving date boundaries; pagination and invalid date rejection.
 - All 55 automated tests and the production build passed. Browser-tested the actual shared AuditLog component with labeled local sample records, including member/action filtering and expanded before/after details. New audit RPC security-definer execution is intentional and server-authorized.
 
-## Aganiele access and responsive browsers — October 21, 2026
+## Co-president access and responsive browsers — October 21, 2026
 
-- The user confirmed Aganiele signed in and has admin functionality. The agent's available signed-in browser tab remained Jace's session; no password was requested or changed, and no agent-performed Aganiele password login is claimed.
-- Verified Aganiele's actual confirmed tuv13760@temple.edu account via production state: admin=true and eboard=true; the current admin-only audit RPC succeeds for her identity.
-- A rollback-only profile update through the actual profile RPC generated an audit row with Aganiele's UUID, name, email and admin role. The change and test audit row were rolled back together.
+- The user confirmed the co-president signed in and has admin functionality. The agent's available signed-in browser tab remained Jace's session; no password was requested or changed, and no agent-performed the co-president password login is claimed.
+- Verified the co-president's actual confirmed account via production state: admin=true and eboard=true; the current admin-only audit RPC succeeds for that identity.
+- A rollback-only profile update through the actual profile RPC generated an audit row with the co-president's UUID, name, email and admin role. The change and test audit row were rolled back together.
 - Preserved the site design while adding a phone/iPad navigation drawer through 1024px, Escape closing, focus return, background scroll locking/inertness, resize cleanup, 44px touch targets, 16px inputs, safe-area padding and dynamic-viewport dialog limits.
 - Fixed phone-width overflow from member-management buttons; added wrapping for action groups and long account text, full-width audit filters, narrower form layouts and safe scrolling of wide tables. Scrollable hours/audit tables are keyboard-focusable labeled regions. Condensed the phone login header to bring the form higher on the page.
 - Local browser checks used the real App/LoginPage components with clearly labeled temporary layout fixtures, which were removed before deployment. Tested all nine main pages at 390px, seven main pages at 320px, and seven main pages at iPad portrait 768x1024 and landscape 1024x768. Visible body/panel widths stayed within the viewport; wide tables retained internal scrolling.

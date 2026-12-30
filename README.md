@@ -1,90 +1,55 @@
 # Temple BEI Volunteer Hub
 
-Cherry-and-cream React dashboard with a Cloudflare Worker API and Sites D1 database.
+A web app where Brain Exercise Initiative volunteers at Temple University log hours, book shifts and read chapter news.
 
-## Accounts and access
-Sites owns authentication. Individual users sign in with ChatGPT; profiles are created from the trusted dispatch identity headers. The site audience remains owner-private until the owner grants members access in Sites.
+**Live site:** [temple-bei-v2.vercel.app](https://temple-bei-v2.vercel.app) · Built by Jace E. Roman, co-founder of the chapter
 
-The administrator is the identity matching the server-only ADMIN_EMAIL secret. No client-side toggle grants privileges. E-board members first sign into their own account, then unlock chapter management with the shared `bei-eboard` username and the separately delivered password. The server checks its SHA-256 digest on every privileged request. Passwords are held only in page memory, never localStorage. Five failures lock the individual account's e-board attempts for 15 minutes.
+![Member management screen, shown with a local test account](local-preview.png)
 
-## Workflows
-- Individual profiles: name, major, year, bio.
-- User-owned hour logs, approval status, edits reset to pending, removal/restoration, CSV export.
-- Shared shifts with capacity checks, booking conflict prevention and pickup/drop.
-- Per-user weekly availability.
-- Server-protected e-board hour approvals and returns, shift creation, newsletter drafts/publication.
-- Newsletter section for published chapter posts; does not send email.
-- Owner-only member listing and disable/enable controls.
+## What it does
+- **Members** log hours, book or drop shifts, set weekly availability and edit their profile.
+- **E-board** members approve hours, create and assign shifts, publish the newsletter and see who has finished training.
+- **Admins** manage accounts and roles, and can read a log of changes.
+- **Everyone** can join a waitlist for a full shift, get shift reminders and view the student training slides.
 
-## Data
-No demo records are imported. Original browser-local sample data is not uploaded or treated as official records. Production migrations are under drizzle/. D1 is bound as DB. No schema changes run during requests.
+## How it works
+| Part | Built with |
+|---|---|
+| Interface | React 19, Vite |
+| Live backend | Supabase: PostgreSQL functions called through [`src/supabase.js`](src/supabase.js), with SQL in [`supabase/migrations/`](supabase/migrations) |
+| Sign-in | Supabase email and password, with emailed password reset |
+| Hosting | Vercel, deployed from `main` |
+| Local backend | Cloudflare Worker ([`worker/index.js`](worker/index.js)) with SQLite on D1 |
 
-## Runtime secrets
-ADMIN_EMAIL, EBOARD_PASSWORD_SHA256. Configure with Sites environment-variable tools; never commit values.
+## Run it locally
+Needs Node.js 22.12 or later.
 
-## Verification
-`npm run test:auth`: 12 API/auth/data-isolation tests using SQLite.
-`npm run test:sites`: 4 hosting and packaging tests.
-`npm run build`: production client and Worker packaging.
-Browser verification remains unavailable under the browser service access policy.
+```bash
+npm install
+npm run db:local    # build, then create the local database
+npm run dev:local   # start the app and API with a test admin account
+```
 
-## Member directory
-Signed-in members can search saved profiles by name, major, and year, then open each profile's current bio and academic details. Directory API responses exclude emails, availability, hour logs, and account-management fields. Disabled members are omitted; member profiles are read from D1 at each open. Members edit their own information under Profile.
+Local data stays in `.wrangler/` and never touches the live site.
 
-## Vercel account access (October 20, 2026)
+## Tests
+```bash
+npm run build
+npm test
+```
 
-Vercel uses Supabase email/password authentication. Set `VITE_SUPABASE_URL` to
-the project origin (without `/rest/v1/`) and set `VITE_SUPABASE_ANON_KEY` to the
-publishable key. `/login` and `/app` are client routes served by the Vercel rewrite.
-Email confirmation and invitation links return to `/login`; invitations provide
-a password setup form. Production never uses the local simulated accounts or
-email verification helper.
+59 tests cover sign-in, roles, data isolation between members, shift capacity, booking conflicts, training records and hosting. Build first, because the hosting tests check the built files. SQL tests for the Supabase functions are in [`supabase/tests/`](supabase/tests).
 
-Apply `supabase/migrations/20261020_portal_account_access.sql` for the authenticated
-account API. This migration was applied to production. Admin roles are assigned
-by a trusted operator in Auth app metadata (`portal_role: admin`); email names,
-user-editable metadata, and browser identity headers cannot grant admin access.
-The account API checks verified membership and serves state, profile, directory,
-availability, admin member management, and board reads. Hours, shift mutations,
-and newsletter publication still require migration from the Sites Worker; those
-unsupported actions return an explicit error instead of pretending to save.
+## Design choices
+- **Conflicts are checked on the server.** Shift capacity, double bookings and late drops are enforced by the server, not just the page.
+- **Edited hours need approval again.** When a member changes or restores an entry, it goes back to pending. Officers' own entries are approved automatically and logged.
+- **The directory hides private data.** Member lists leave out emails, availability and hour logs.
 
-Aganiele Cetoute was invited separately through Supabase Authentication and
-assigned the approved admin role. Passwords are chosen by the account owner.
-Do not store account passwords or privileged Supabase keys in this repository.
+## Limits
+- The Worker API trusts identity headers set by its original host. Don't deploy it by itself without real authentication in front of it.
+- The newsletter publishes inside the app and doesn't send email. Shift reminders do.
 
-## Directory synchronization
+More setup detail is in [START_HERE.md](START_HERE.md) and [docs/supabase-setup.md](docs/supabase-setup.md).
 
-`supabase/migrations/20261020_directory_sync.sql` (applied to production) backfills missing account profiles
-and keeps account emails synchronized after registration or account updates.
-`portal_directory` joins profiles to existing Supabase Auth accounts by immutable
-user ID; disabled accounts and orphaned profiles are excluded. Profile names,
-majors, years, and bios come from the saved profile. Directory results omit private
-account fields. Accounts with matching names remain separate. The frontend uses
-this one authenticated source and refreshes it on entry and tab focus; errors are
-shown explicitly instead of falling back to stale data.
-
-## Account deletion with data retention
-
-The Admin member controls include Delete account. Administrators must type the
-member email to confirm; the server validates the administrator and blocks
-self-deletion. `supabase/migrations/20261020_delete_member.sql` adds the protected
-RPCs. Deletion removes the Supabase Auth account and archives the profile with
-`disabled=1`, `deleted_at`, and `deleted_by`. The profile ID and associated records
-remain for later studies/informatics. Member lists, directory, review queues, and
-rosters omit the archived account; current app API requests fail after Auth removal.
-This is account deletion, not erasure of collected data. Accounts owning Storage
-objects are blocked until ownership is transferred; a failure rolls the operation
-back. `supabase/tests/delete_member.sql` verifies authorization, typed confirmation,
-self-protection, retention, visibility, and access using rolled-back fixtures.
-
-## Persistent profile photos
-
-Apply `supabase/migrations/20261020_profile_photo.sql`. Profile photos are resized
-to at most 256 pixels and re-encoded as JPEG in the browser, with 10 MB input and
-120,000-character saved-image limits. The authenticated `portal_update_profile`
-RPC saves photo, year, bio, major, and name atomically to the current user's profile.
-It ignores client account IDs and rejects invalid or oversized image data. The
-profile and directory read the same saved photo. Remove photo is saved explicitly
-with Save profile. Authentication metadata is not used as a replacement for the
-saved profile. Deleting an account retains its photo in the disabled archive.
+## License
+The code is under the [MIT License](LICENSE). Brain Exercise Initiative and Temple University names, logos and training slides belong to their owners.
