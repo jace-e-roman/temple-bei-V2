@@ -53,7 +53,11 @@ function setup(){
   return {call,env,sql};
 }
 
-test('cannot drop shift within 4 hours if regular member, but admin/owner can override', async () => {
+test('cannot drop shift within 4 hours if regular member, but admin/owner can override', async t => {
+  // Fix the clock at midday so the shift never runs past midnight.
+  const midday = new Date();
+  midday.setHours(12, 0, 0, 0);
+  t.mock.timers.enable({apis: ['Date'], now: midday});
   const {call} = setup();
   // Create a shift scheduled today in 1 hour
   const now = new Date();
